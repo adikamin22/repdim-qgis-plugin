@@ -107,13 +107,18 @@
     </header>
 
     <section class="card">
-      <h2>Alur Kerja Singkat di QGIS</h2>
-      <ol>
-        <li><strong>Step 1 (Prepare Grid &amp; Spatial Variables):</strong> Buat grid persegi atau poligonisasi raster dasar, potong &amp; gabungkan atribut wilayah memakai <code>native:intersection</code>, lalu ekstrak statistik LULC (dengan <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) serta raster/POI/jalan tambahan.</li>
-        <li><strong>Step 2 (Land Cover &amp; Initial GRDP Allocation):</strong> Hitung alokasi <code>PDRB1</code> (sektor primer) dan <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom wilayah dan pemetaan input <code>Wilayah=Nilai</code>.</li>
-        <li><strong>Step 4 (Post-Processing &amp; Join to Grid):</strong> Bersihkan nilai prediksi negatif (opsional), hitung residual bila tersedia nilai aktual, dan gabungkan kembali ke layer grid target.</li>
-      </ol>
-    </section>
+  <h2>Alur Kerja Singkat di QGIS</h2>
+  <p class="lead" style="font-size: 0.92rem;">
+    <em>Catatan: Skema 17 kelas tutupan lahan (LULC) dan daftar kode sektor pada dokumentasi ini hanyalah <strong>contoh bawaan</strong>—pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.</em>
+  </p>
+  <ol>
+    <li><strong>Step 0 (Reprojection &amp; CRS Harmonization):</strong> Samakan sistem koordinat referensi (CRS) seluruh <em>layer</em> input ke proyeksi terukur yang seragam (misalnya EPSG:32749 / UTM) sebelum pengolahan spasial.</li>
+    <li><strong>Step 1 (Prepare Grid &amp; Spatial Variables):</strong> Buat grid persegi atau poligonisasi raster dasar, potong &amp; gabungkan atribut wilayah memakai <code>native:intersection</code>, lalu ekstrak statistik tutupan lahan/LULC (dengan <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) serta raster/POI/jalan tambahan.</li>
+    <li><strong>Step 2 (Land Cover &amp; Initial GRDP Allocation):</strong> Hitung alokasi <code>PDRB1</code> (sektor primer) dan <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom wilayah, pemetaan input <code>Wilayah=Nilai</code>, serta contoh daftar kode sektor yang dapat diubah sesuai kebutuhan.</li>
+    <li><strong>Step 3 (Spatial / GWR Modeling):</strong> Jalankan pemodelan spasial lokal / GWR menggunakan variabel spasial dan alokasi awal untuk menghasilkan estimasi PDRB terdistribusi (misalnya <code>b_y_pred</code>).</li>
+    <li><strong>Step 4 (Post-Processing &amp; Join to Grid):</strong> Bersihkan nilai prediksi negatif (opsional), hitung residual bila tersedia nilai aktual, dan gabungkan kembali ke <em>layer</em> grid target.</li>
+  </ol>
+</section>
 
     <section class="card">
       <h2>Taksonomi LULC (Kelas 1–17) &amp; Pengelompokan PDRB</h2>
