@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REPDiM QGIS Plugin — Portal Unduhan & Dokumentasi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+    h2 { margin: 2rem 0 0.75rem; font-size: 1.35rem; color: var(--accent); }
+    p.lead { color: var(--muted); margin: 0 0 1.25rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    button, .btn {
+      background: var(--accent);
+      color: #06202a;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    th { color: var(--accent); }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .badge-p { color: #4ade80; font-weight: 600; }
+    .badge-s { color: #38bdf8; font-weight: 600; }
+    .badge-o { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>REPDiM QGIS Plugin</h1>
+      <p class="lead">
+        Regional Economic Planning &amp; Distribution Model untuk QGIS 3 — persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; LULC (17 kelas), serta alokasi PDRB primer dan sekunder/tersier per wilayah.
+      </p>
+      <div class="btn-row">
+        <button onclick="downloadFile('repdim_workflow_algorithms.py', pyCode)">Unduh repdim_workflow_algorithms.py</button>
+        <button class="secondary" onclick="downloadFile('metadata.txt', metaText)">Unduh metadata.txt</button>
+        <button class="secondary" onclick="downloadFile('PANDUAN_REPDIM.md', guideText)">Unduh PANDUAN_REPDIM.md</button>
+        <button class="secondary" onclick="copyCode()">Salin Kode Python</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Alur Kerja Singkat di QGIS</h2>
+      <ol>
+        <li><strong>Step 1 (Prepare Grid &amp; Spatial Variables):</strong> Buat grid persegi atau poligonisasi raster dasar, potong &amp; gabungkan atribut wilayah memakai <code>native:intersection</code>, lalu ekstrak statistik LULC (dengan <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) serta raster/POI/jalan tambahan.</li>
+        <li><strong>Step 2 (Land Cover &amp; Initial GRDP Allocation):</strong> Hitung alokasi <code>PDRB1</code> (sektor primer) dan <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom wilayah dan pemetaan input <code>Wilayah=Nilai</code>.</li>
+        <li><strong>Step 4 (Post-Processing &amp; Join to Grid):</strong> Bersihkan nilai prediksi negatif (opsional), hitung residual bila tersedia nilai aktual, dan gabungkan kembali ke layer grid target.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Taksonomi LULC (Kelas 1–17) &amp; Pengelompokan PDRB</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Kelas Tutupan Lahan (LULC)</th>
+            <th>Peran Produktif Umum</th>
+          </tr>
+        </thead>
+        <tbody id="lulc-table-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Pratinjau Skrip <code>repdim_workflow_algorithms.py</code></h2>
+      <pre id="code-preview"></pre>
+    </section>
+  </div>
+
+  <script>
+    const lulcClasses = [
+      [1, "Evergreen Needleleaf Forests", "Primer (vegetasi/kehutanan)"],
+      [2, "Evergreen Broadleaf Forests", "Primer (vegetasi/kehutanan)"],
+      [3, "Deciduous Needleleaf Forests", "Primer (vegetasi/kehutanan)"],
+      [4, "Deciduous Broadleaf Forests", "Primer (vegetasi/kehutanan)"],
+      [5, "Mixed Forests", "Primer (vegetasi/kehutanan)"],
+      [6, "Closed Shrublands", "Primer (vegetasi/semak)"],
+      [7, "Open Shrublands", "Primer (vegetasi/semak)"],
+      [8, "Woody Savannas", "Primer (vegetasi/sabana)"],
+      [9, "Savannas", "Primer (vegetasi/sabana)"],
+      [10, "Grasslands", "Primer (padang rumput)"],
+      [11, "Permanent Wetlands", "Opsional / Lainnya"],
+      [12, "Croplands", "Primer (pertanian)"],
+      [13, "Urban and Built-up Lands", "Sekunder & Tersier"],
+      [14, "Cropland/Natural Vegetation Mosaics", "Primer (pertanian & vegetasi)"],
+      [15, "Permanent Snow and Ice", "Non-produktif / Lainnya"],
+      [16, "Barren", "Non-produktif / Lainnya"],
+      [17, "Water Bodies", "Non-produktif / Lainnya"]
+    ];
+
+    const tbody = document.getElementById("lulc-table-body");
+    lulcClasses.forEach(([code, name, role]) => {
+      const tr = document.createElement("tr");
+      const cls = role.startsWith("Primer") ? "badge-p" : role.startsWith("Sekunder") ? "badge-s" : "badge-o";
+      tr.innerHTML = `<td>${code}</td><td>${name}</td><td class="${cls}">${role}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    const pyCode = `import re
+import processing
+from qgis.core import (
+    NULL,
+    QgsFeature,
+    QgsField,
+    QgsFields,
+    QgsProcessing,
+    QgsProcessingAlgorithm,
+    QgsProcessingException,
+    QgsProcessingParameterBoolean,
+    QgsProcessingParameterFeatureSink,
+    QgsProcessingParameterFeatureSource,
+    QgsProcessingParameterField,
+    QgsProcessingParameterMultipleLayers,
+    QgsProcessingParameterNumber,
+    QgsProcessingParameterRasterLayer,
+    QgsProcessingParameterString,
+    QgsProcessingParameterVectorLayer,
+)
+from qgis.PyQt.QtCore import QMetaType
+
+
+def _is_valid_val(val):
+    return val is not None and val != NULL
+
+
+def _to_clean_int(val, default=None):
+    if not _is_valid_val(val):
+        return default
+    try:
+        return int(round(float(val)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _to_clean_float(val, default=0.0):
+    if not _is_valid_val(val):
+        return default
+    try:
+        f = float(val)
+        return default if (f != f) else f
+    except (TypeError, ValueError):
+        return default
+
+
+def _parse_number_token(raw_str):
+    s = (raw_str or "").strip()
+    if not s:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        pass
+    if re.fullmatch(r"-?\\d{1,3}(?:\\.\\d{3})+", s):
+        try:
+            return float(s.replace(".", ""))
+        except ValueError:
+            return None
+    if re.fullmatch(r"-?\\d{1,3}(?:,\\d{3})+", s):
+        try:
+            return float(s.replace(",", ""))
+        except ValueError:
+            return None
+    return None
+
+
+def _parse_region_pdrb_map(text):
+    mapping = {}
+    if not text:
+        return mapping
+    for entry in re.split(r"[,\\n;]+", text):
+        entry = entry.strip()
+        if not entry or "=" not in entry:
+            continue
+        key, val_str = entry.split("=", 1)
+        clean_key = key.strip().casefold()
+        num_val = _parse_number_token(val_str)
+        if clean_key and num_val is not None:
+            mapping[clean_key] = max(0.0, float(num_val))
+    return mapping
+
+
+class RepdimPrepareGridAlgorithm(QgsProcessingAlgorithm):
+    BASE_RASTER = "BASE_RASTER"
+    BASE_FIELD = "BASE_FIELD"
+    AOI_LAYER = "AOI_LAYER"
+    GRID_SPACING = "GRID_SPACING"
+    EXTRA_RASTERS = "EXTRA_RASTERS"
+    POI_LAYER = "POI_LAYER"
+    ROAD_LAYER = "ROAD_LAYER"
+    OUTPUT_GRID = "OUTPUT_GRID"
+
+    def initAlgorithm(self, config=None):
+        self.addParameter(QgsProcessingParameterRasterLayer(self.BASE_RASTER, "1. Base Raster (Categorical / LULC)"))
+        self.addParameter(QgsProcessingParameterString(self.BASE_FIELD, "Base Field (max 10 chars, e.g., LULC)", defaultValue="LULC"))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.AOI_LAYER, "2. Boundary Layer (Single or Multi-Region Polygon)", [QgsProcessing.TypeVectorPolygon]))
+        self.addParameter(QgsProcessingParameterNumber(self.GRID_SPACING, "Grid Spacing (0=polygonize; >0=square grid in CRS units, e.g., 500)", type=QgsProcessingParameterNumber.Double, defaultValue=500.0, minValue=0.0))
+        self.addParameter(QgsProcessingParameterMultipleLayers(self.EXTRA_RASTERS, "3. Extra Rasters (Continuous) [optional]", layerType=QgsProcessing.TypeRaster, optional=True))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.POI_LAYER, "4. Point Layer / POI [optional]", [QgsProcessing.TypeVectorPoint], optional=True))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.ROAD_LAYER, "5. Line Layer / Road [optional]", [QgsProcessing.TypeVectorLine], optional=True))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.OUTPUT_GRID, "Step 1 Prepared Grid Layer"))
+
+    def processAlgorithm(self, parameters, context, feedback):
+        base_raster = self.parameterAsRasterLayer(parameters, self.BASE_RASTER, context)
+        base_field = (self.parameterAsString(parameters, self.BASE_FIELD, context) or "LULC")[:10]
+        aoi_source = self.parameterAsSource(parameters, self.AOI_LAYER, context)
+        grid_spacing = self.parameterAsDouble(parameters, self.GRID_SPACING, context)
+        extra_rasters = self.parameterAsLayerList(parameters, self.EXTRA_RASTERS, context) or []
+        poi_source = self.parameterAsSource(parameters, self.POI_LAYER, context)
+        road_source = self.parameterAsSource(parameters, self.ROAD_LAYER, context)
+
+        if base_raster is None or aoi_source is None:
+            raise QgsProcessingException("Base raster and boundary layer are required.")
+
+        target_crs = base_raster.crs() if base_raster.crs().isValid() else aoi_source.sourceCrs()
+        filtered_extras = []
+        base_src = base_raster.source()
+        for r_lyr in extra_rasters:
+            if r_lyr is not None and r_lyr.isValid() and r_lyr.source() != base_src:
+                filtered_extras.append(r_lyr)
+
+        if grid_spacing and grid_spacing > 0.0:
+            grid_res = processing.run(
+                "native:creategrid",
+                {
+                    "TYPE": 2,
+                    "EXTENT": aoi_source.sourceExtent(),
+                    "HSPACING": grid_spacing,
+                    "VSPACING": grid_spacing,
+                    "HOVERLAY": 0.0,
+                    "VOVERLAY": 0.0,
+                    "CRS": target_crs,
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            geom_input = grid_res["OUTPUT"]
+        else:
+            poly_res = processing.run(
+                "gdal:polygonize",
+                {
+                    "INPUT": base_raster,
+                    "BAND": 1,
+                    "FIELD": base_field,
+                    "EIGHT_CONNECTEDNESS": False,
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            geom_input = poly_res["OUTPUT"]
+
+        inter_res = processing.run(
+            "native:intersection",
+            {
+                "INPUT": geom_input,
+                "OVERLAY": parameters[self.AOI_LAYER],
+                "INPUT_FIELDS": [],
+                "OVERLAY_FIELDS": [],
+                "OVERLAY_FIELDS_PREFIX": "AOI_",
+                "OUTPUT": "TEMPORARY_OUTPUT",
+            },
+            context=context,
+            feedback=feedback,
+            is_child_algorithm=True,
+        )
+        current_layer = inter_res["OUTPUT"]
+
+        if grid_spacing and grid_spacing > 0.0:
+            zonal_base = processing.run(
+                "native:zonalstatisticsfb",
+                {
+                    "INPUT": current_layer,
+                    "INPUT_RASTER": base_raster,
+                    "RASTER_BAND": 1,
+                    "COLUMN_PREFIX": "LULC_z_",
+                    "STATISTICS": [3, 5],
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            current_layer = zonal_base["OUTPUT"]
+
+        for r_layer in filtered_extras:
+            if feedback.isCanceled():
+                return {}
+            clean_prefix = "".join(c if c.isalnum() else "_" for c in r_layer.name())[:6] + "_"
+            zonal_res = processing.run(
+                "native:zonalstatisticsfb",
+                {
+                    "INPUT": current_layer,
+                    "INPUT_RASTER": r_layer,
+                    "RASTER_BAND": 1,
+                    "COLUMN_PREFIX": clean_prefix,
+                    "STATISTICS": [2],
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            current_layer = zonal_res["OUTPUT"]
+
+        if poi_source is not None:
+            poi_res = processing.run(
+                "native:countpointsinpolygon",
+                {
+                    "POLYGONS": current_layer,
+                    "POINTS": parameters[self.POI_LAYER],
+                    "FIELD": "POI_CNT",
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            current_layer = poi_res["OUTPUT"]
+
+        if road_source is not None:
+            road_res = processing.run(
+                "native:sumlinelengths",
+                {
+                    "POLYGONS": current_layer,
+                    "LINES": parameters[self.ROAD_LAYER],
+                    "LEN_FIELD": "ROAD_LEN",
+                    "COUNT_FIELD": "ROAD_CNT",
+                    "OUTPUT": "TEMPORARY_OUTPUT",
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            current_layer = road_res["OUTPUT"]
+
+        vec_layer = context.getMapLayer(current_layer) if isinstance(current_layer, str) else current_layer
+        if vec_layer is None or not vec_layer.isValid():
+            raise QgsProcessingException("Failed to resolve intermediate grid layer.")
+
+        src_fields = vec_layer.fields()
+        maj_idx = src_fields.lookupField("LULC_z_majority")
+        min_idx = src_fields.lookupField("LULC_z_min")
+        poly_lulc_idx = src_fields.lookupField(base_field)
+
+        out_fields = QgsFields()
+        kept_indices = []
+        for i, fld in enumerate(src_fields):
+            if fld.name() in ("LULC_z_majority", "LULC_z_min"):
+                continue
+            out_fields.append(fld)
+            kept_indices.append(i)
+
+        use_appended_lulc = out_fields.lookupField(base_field) < 0
+        if use_appended_lulc:
+            out_fields.append(QgsField(base_field, QMetaType.Int))
+
+        existing_names = {f.name() for f in out_fields}
+        id_name = "GRID_ID" if "GRID_ID" not in existing_names else "REPDIM_ID"
+        x_name = "CENT_X" if "CENT_X" not in existing_names else "COORD_X"
+        y_name = "CENT_Y" if "CENT_Y" not in existing_names else "COORD_Y"
+
+        out_fields.append(QgsField(id_name, QMetaType.Int))
+        out_fields.append(QgsField(x_name, QMetaType.Double))
+        out_fields.append(QgsField(y_name, QMetaType.Double))
+        lulc_out_idx = out_fields.lookupField(base_field)
+
+        sink, dest_id = self.parameterAsSink(parameters, self.OUTPUT_GRID, context, out_fields, vec_layer.wkbType(), target_crs)
+        if sink is None:
+            raise QgsProcessingException("Unable to create prepared grid output.")
+
+        provider = base_raster.dataProvider()
+        for row_idx, feat in enumerate(vec_layer.getFeatures(), start=1):
+            if feedback.isCanceled():
+                break
+            geom = feat.geometry()
+            pt = geom.centroid().asPoint() if geom and not geom.isEmpty() else None
+            cx = float(pt.x()) if pt else 0.0
+            cy = float(pt.y()) if pt else 0.0
+
+            src_attrs = feat.attributes()
+            row_attrs = [src_attrs[i] for i in kept_indices]
+
+            lulc_val = None
+            if maj_idx >= 0:
+                lulc_val = _to_clean_int(src_attrs[maj_idx], default=None)
+            if lulc_val is None and min_idx >= 0:
+                lulc_val = _to_clean_int(src_attrs[min_idx], default=None)
+            if lulc_val is None and poly_lulc_idx >= 0:
+                lulc_val = _to_clean_int(src_attrs[poly_lulc_idx], default=None)
+            if lulc_val is None and pt is not None and provider is not None:
+                ident = provider.identify(pt, 1)
+                if ident and ident.isValid() and 1 in ident.results():
+                    lulc_val = _to_clean_int(ident.results()[1], default=None)
+
+            if use_appended_lulc:
+                row_attrs.append(lulc_val)
+            elif lulc_out_idx >= 0:
+                row_attrs[lulc_out_idx] = lulc_val
+
+            row_attrs.extend([row_idx, cx, cy])
+            out_feat = QgsFeature(out_fields)
+            out_feat.setGeometry(geom)
+            out_feat.setAttributes(row_attrs)
+            sink.addFeature(out_feat)
+
+        return {self.OUTPUT_GRID: dest_id}
+
+    def name(self):
+        return "repdim_step1_prepare_grid"
+
+    def displayName(self):
+        return "Step 1: REPDiM - Prepare Grid & Spatial Variables"
+
+    def group(self):
+        return "REPDiM Workflow"
+
+    def groupId(self):
+        return "repdim_workflow"
+
+    def createInstance(self):
+        return RepdimPrepareGridAlgorithm()
+
+
+class RepdimAllocateGrdpAlgorithm(QgsProcessingAlgorithm):
+    GRID_LAYER = "GRID_LAYER"
+    LULC_FIELD = "LULC_FIELD"
+    REGION_FIELD = "REGION_FIELD"
+    REGION_PDRB1_MAP = "REGION_PDRB1_MAP"
+    REGION_PDRB23_MAP = "REGION_PDRB23_MAP"
+    TOTAL_PDRB1 = "TOTAL_PDRB1"
+    TOTAL_PDRB23 = "TOTAL_PDRB23"
+    PRIMARY_CODES = "PRIMARY_CODES"
+    SECONDARY_CODES = "SECONDARY_CODES"
+    OUTPUT_LAYER = "OUTPUT_LAYER"
+
+    LULC_MAP = {
+        1: "Evergreen Needleleaf Forests",
+        2: "Evergreen Broadleaf Forests",
+        3: "Deciduous Needleleaf Forests",
+        4: "Deciduous Broadleaf Forests",
+        5: "Mixed Forests",
+        6: "Closed Shrublands",
+        7: "Open Shrublands",
+        8: "Woody Savannas",
+        9: "Savannas",
+        10: "Grasslands",
+        11: "Permanent Wetlands",
+        12: "Croplands",
+        13: "Urban and Built-up Lands",
+        14: "Cropland/Natural Vegetation Mosaics",
+        15: "Permanent Snow and Ice",
+        16: "Barren",
+        17: "Water Bodies",
+    }
+
+    def initAlgorithm(self, config=None):
+        self.addParameter(QgsProcessingParameterFeatureSource(self.GRID_LAYER, "Prepared Grid Layer (with LULC code)", [QgsProcessing.TypeVectorAnyGeometry]))
+        self.addParameter(QgsProcessingParameterField(self.LULC_FIELD, "LULC Code Field", parentLayerParameterName=self.GRID_LAYER, type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterField(self.REGION_FIELD, "Region / Boundary Field for Per-Region Allocation [optional]", parentLayerParameterName=self.GRID_LAYER, optional=True))
+        self.addParameter(QgsProcessingParameterString(self.REGION_PDRB1_MAP, "Per-Region PDRB1 (e.g., Kota Semarang=1000)", defaultValue="", multiLine=True, optional=True))
+        self.addParameter(QgsProcessingParameterString(self.REGION_PDRB23_MAP, "Per-Region PDRB23 (e.g., Kota Semarang=5000)", defaultValue="", multiLine=True, optional=True))
+        self.addParameter(QgsProcessingParameterNumber(self.TOTAL_PDRB1, "Fallback / Single-Region PDRB1 (Primary Sector)", type=QgsProcessingParameterNumber.Double, defaultValue=0.0, minValue=0.0))
+        self.addParameter(QgsProcessingParameterNumber(self.TOTAL_PDRB23, "Fallback / Single-Region PDRB23 (Secondary & Tertiary Sectors)", type=QgsProcessingParameterNumber.Double, defaultValue=0.0, minValue=0.0))
+        self.addParameter(QgsProcessingParameterString(self.PRIMARY_CODES, "LULC Codes for Primary Sector (comma-separated)", defaultValue="1,2,3,4,5,6,7,8,9,10,12,14"))
+        self.addParameter(QgsProcessingParameterString(self.SECONDARY_CODES, "LULC Codes for Secondary & Tertiary Sectors (comma-separated)", defaultValue="13"))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.OUTPUT_LAYER, "Grid with Initial GRDP Allocation (PDRB1 & PDRB23)"))
+
+    def _parse_codes(self, text):
+        codes = set()
+        for part in (text or "").split(","):
+            part = part.strip()
+            if part:
+                try:
+                    codes.add(int(float(part)))
+                except ValueError:
+                    pass
+        return codes
+
+    def processAlgorithm(self, parameters, context, feedback):
+        source = self.parameterAsSource(parameters, self.GRID_LAYER, context)
+        if source is None:
+            raise QgsProcessingException("Invalid grid layer.")
+
+        lulc_field = self.parameterAsString(parameters, self.LULC_FIELD, context)
+        region_field = self.parameterAsString(parameters, self.REGION_FIELD, context)
+        map1 = _parse_region_pdrb_map(self.parameterAsString(parameters, self.REGION_PDRB1_MAP, context))
+        map23 = _parse_region_pdrb_map(self.parameterAsString(parameters, self.REGION_PDRB23_MAP, context))
+        fallback_pdrb1 = self.parameterAsDouble(parameters, self.TOTAL_PDRB1, context)
+        fallback_pdrb23 = self.parameterAsDouble(parameters, self.TOTAL_PDRB23, context)
+        primary_codes = self._parse_codes(self.parameterAsString(parameters, self.PRIMARY_CODES, context))
+        secondary_codes = self._parse_codes(self.parameterAsString(parameters, self.SECONDARY_CODES, context))
+
+        fields = source.fields()
+        lulc_idx = fields.lookupField(lulc_field)
+        if lulc_idx < 0:
+            raise QgsProcessingException(f'LULC field "{lulc_field}" not found.')
+
+        region_idx = fields.lookupField(region_field) if region_field else -1
+        use_regions = region_idx >= 0
+
+        features = list(source.getFeatures())
+        parsed_codes, region_keys, region_labels = [], [], {}
+        counts_1, counts_23 = {}, {}
+
+        for feat in features:
+            code = _to_clean_int(feat.attribute(lulc_idx), default=None)
+            parsed_codes.append(code)
+            if use_regions:
+                raw_reg = feat.attribute(region_idx)
+                reg_disp = str(raw_reg).strip() if _is_valid_val(raw_reg) else "UNSPECIFIED"
+                reg_key = reg_disp.casefold()
+            else:
+                reg_disp = "ALL_REGIONS"
+                reg_key = "all_regions"
+            region_keys.append(reg_key)
+            region_labels.setdefault(reg_key, reg_disp)
+            counts_1.setdefault(reg_key, 0)
+            counts_23.setdefault(reg_key, 0)
+            if code in primary_codes:
+                counts_1[reg_key] += 1
+            if code in secondary_codes:
+                counts_23[reg_key] += 1
+
+        per_grid_1, per_grid_23 = {}, {}
+        for r_key, r_disp in region_labels.items():
+            tot1 = map1.get(r_key, fallback_pdrb1)
+            tot23 = map23.get(r_key, fallback_pdrb23)
+            n1 = counts_1.get(r_key, 0)
+            n23 = counts_23.get(r_key, 0)
+            per_grid_1[r_key] = (tot1 / n1) if n1 > 0 else 0.0
+            per_grid_23[r_key] = (tot23 / n23) if n23 > 0 else 0.0
+            feedback.pushInfo(f"[{r_disp}] PDRB1/grid={per_grid_1[r_key]:,.2f} | PDRB23/grid={per_grid_23[r_key]:,.2f}")
+
+        out_fields = QgsFields(fields)
+        out_fields.append(QgsField("LandCover", QMetaType.QString))
+        out_fields.append(QgsField("PDRB1", QMetaType.Double))
+        out_fields.append(QgsField("PDRB23", QMetaType.Double))
+
+        sink, dest_id = self.parameterAsSink(parameters, self.OUTPUT_LAYER, context, out_fields, source.wkbType(), source.sourceCrs())
+        if sink is None:
+            raise QgsProcessingException("Unable to create output layer.")
+
+        for feat, code, r_key in zip(features, parsed_codes, region_keys):
+            lc_label = self.LULC_MAP.get(code, "Other")
+            val1 = float(per_grid_1[r_key]) if code in primary_codes else 0.0
+            val23 = float(per_grid_23[r_key]) if code in secondary_codes else 0.0
+            out_feat = QgsFeature(out_fields)
+            out_feat.setGeometry(feat.geometry())
+            out_feat.setAttributes(feat.attributes() + [lc_label, val1, val23])
+            sink.addFeature(out_feat)
+
+        return {self.OUTPUT_LAYER: dest_id}
+
+    def name(self):
+        return "repdim_step2_allocate_grdp"
+
+    def displayName(self):
+        return "Step 2: REPDiM - Land Cover & Initial GRDP Allocation"
+
+    def group(self):
+        return "REPDiM Workflow"
+
+    def groupId(self):
+        return "repdim_workflow"
+
+    def createInstance(self):
+        return RepdimAllocateGrdpAlgorithm()
+
+
+class RepdimPostProcessAlgorithm(QgsProcessingAlgorithm):
+    GWR_LAYER = "GWR_LAYER"
+    PRED_FIELD = "PRED_FIELD"
+    ACTUAL_FIELD = "ACTUAL_FIELD"
+    CLAMP_ZERO = "CLAMP_ZERO"
+    TARGET_GRID = "TARGET_GRID"
+    JOIN_FIELD = "JOIN_FIELD"
+    OUTPUT_LAYER = "OUTPUT_LAYER"
+
+    def initAlgorithm(self, config=None):
+        self.addParameter(QgsProcessingParameterFeatureSource(self.GWR_LAYER, "GWR Output Layer", [QgsProcessing.TypeVectorAnyGeometry]))
+        self.addParameter(QgsProcessingParameterField(self.PRED_FIELD, "Predicted GRDP Field (e.g., b_y_pred)", parentLayerParameterName=self.GWR_LAYER, type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterField(self.ACTUAL_FIELD, "Actual GRDP Field (Y) for Updated Residual [optional]", parentLayerParameterName=self.GWR_LAYER, type=QgsProcessingParameterField.Numeric, optional=True))
+        self.addParameter(QgsProcessingParameterBoolean(self.CLAMP_ZERO, "Convert negative predicted values to 0", defaultValue=True))
+        self.addParameter(QgsProcessingParameterVectorLayer(self.TARGET_GRID, "Target Grid/LULC Polygon Layer to Join Results [optional]", [QgsProcessing.TypeVectorPolygon], optional=True))
+        self.addParameter(QgsProcessingParameterField(self.JOIN_FIELD, "Common Grid ID Field for Join (if Target Layer is selected)", parentLayerParameterName=self.GWR_LAYER, optional=True))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.OUTPUT_LAYER, "Final REPDiM Distribution Layer"))
+
+    def processAlgorithm(self, parameters, context, feedback):
+        gwr_source = self.parameterAsSource(parameters, self.GWR_LAYER, context)
+        if gwr_source is None:
+            raise QgsProcessingException("Invalid GWR layer.")
+        pred_field = self.parameterAsString(parameters, self.PRED_FIELD, context)
+        actual_field = self.parameterAsString(parameters, self.ACTUAL_FIELD, context)
+        clamp_zero = self.parameterAsBoolean(parameters, self.CLAMP_ZERO, context)
+        target_layer = self.parameterAsVectorLayer(parameters, self.TARGET_GRID, context)
+        join_field = self.parameterAsString(parameters, self.JOIN_FIELD, context)
+
+        fields = gwr_source.fields()
+        pred_idx = fields.lookupField(pred_field)
+        actual_idx = fields.lookupField(actual_field) if actual_field else -1
+        if pred_idx < 0:
+            raise QgsProcessingException("Predicted field not found.")
+
+        clean_fields = QgsFields(fields)
+        clean_fields.append(QgsField("est_grdp", QMetaType.Double))
+        if actual_idx >= 0:
+            clean_fields.append(QgsField("est_resid", QMetaType.Double))
+
+        temp_sink, temp_id = self.parameterAsSink({self.OUTPUT_LAYER: "TEMPORARY_OUTPUT"}, self.OUTPUT_LAYER, context, clean_fields, gwr_source.wkbType(), gwr_source.sourceCrs())
+        for feat in gwr_source.getFeatures():
+            val = _to_clean_float(feat.attribute(pred_idx), default=0.0)
+            if clamp_zero and val < 0.0:
+                val = 0.0
+            attrs = feat.attributes() + [val]
+            if actual_idx >= 0:
+                act_val = _to_clean_float(feat.attribute(actual_idx), default=0.0)
+                attrs.append(act_val - val)
+            out_f = QgsFeature(clean_fields)
+            out_f.setGeometry(feat.geometry())
+            out_f.setAttributes(attrs)
+            temp_sink.addFeature(out_f)
+        del temp_sink
+
+        if target_layer is not None and join_field:
+            join_res = processing.run(
+                "native:joinattributestable",
+                {
+                    "INPUT": target_layer,
+                    "FIELD": join_field,
+                    "INPUT_2": temp_id,
+                    "FIELD_2": join_field,
+                    "FIELDS_TO_COPY": ["est_grdp", "est_resid"] if actual_idx >= 0 else ["est_grdp"],
+                    "METHOD": 1,
+                    "DISCARD_NONMATCHING": False,
+                    "PREFIX": "",
+                    "OUTPUT": parameters[self.OUTPUT_LAYER],
+                },
+                context=context,
+                feedback=feedback,
+                is_child_algorithm=True,
+            )
+            return {self.OUTPUT_LAYER: join_res["OUTPUT"]}
+
+        temp_layer = context.getMapLayer(temp_id)
+        final_sink, final_id = self.parameterAsSink(parameters, self.OUTPUT_LAYER, context, clean_fields, gwr_source.wkbType(), gwr_source.sourceCrs())
+        if temp_layer is not None:
+            for feat in temp_layer.getFeatures():
+                final_sink.addFeature(feat)
+        return {self.OUTPUT_LAYER: final_id}
+
+    def name(self):
+        return "repdim_step4_postprocess"
+
+    def displayName(self):
+        return "Step 4: REPDiM - Post-Processing & Join to Grid"
+
+    def group(self):
+        return "REPDiM Workflow"
+
+    def groupId(self):
+        return "repdim_workflow"
+
+    def createInstance(self):
+        return RepdimPostProcessAlgorithm()
+`;
+
+    const metaText = `[general]
+name=REPDiM Workflow
+qgisMinimumVersion=3.22
+description=Regional Economic Planning and Distribution Model processing algorithms for QGIS.
+version=1.0.0
+author=REPDiM Developer
+email=support@example.org
+about=Grid preparation with regional intersection, LULC extraction with fallback, per-region GRDP allocation, and post-processing.
+category=Analysis
+experimental=False
+deprecated=False
+`;
+
+    const guideText = `# Panduan Penggunaan REPDiM QGIS Plugin
+
+1. Salin \`repdim_workflow_algorithms.py\` ke folder \`%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\repdim_tool\\\`.
+2. Muat ulang atau buka kembali QGIS, lalu buka **Processing Toolbox** > **REPDiM Workflow**.
+3. Jalankan **Step 1** untuk menyiapkan grid beririsan batas wilayah dan nilai LULC.
+4. Jalankan **Step 2** dengan memilih field wilayah dan mengisi pemetaan PDRB per wilayah.
+`;
+
+    document.getElementById("code-preview").textContent = pyCode;
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText(pyCode).then(() => alert("Kode Python berhasil disalin."));
+    }
+  </script>
+</body>
+</html>
