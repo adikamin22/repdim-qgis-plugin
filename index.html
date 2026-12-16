@@ -324,6 +324,14 @@
       color: var(--text-secondary);
     }
 
+    .sec-head a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .sec-head a:hover { text-decoration: underline; }
+
     /* Callout Banner */
     .callout {
       background: var(--amber-bg);
@@ -434,7 +442,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      overflow: hidden;
+      overflow-x: auto;
       box-shadow: var(--shadow-sm);
     }
 
@@ -466,6 +474,23 @@
 
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: var(--bg-subtle); }
+
+    .swatch-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .swatch-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
 
     .sector-tag {
       display: inline-block;
@@ -564,7 +589,7 @@
 </head>
 <body>
 
-  <!-- NAVBAR (No "R" logo icon, clean brand text + language switcher) -->
+  <!-- NAVBAR -->
   <nav class="navbar">
     <div class="nav-inner">
       <a href="#" class="brand">
@@ -598,7 +623,7 @@
 
         <h1>REPDiM QGIS Plugin</h1>
         <p class="subtitle" data-i18n="hero_subtitle">
-          <strong>Regional Economic Productivity Distribution Mapping</strong> — alat otomasi persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; tutupan lahan (LULC), alokasi awal PDRB sektoral, hingga pasca-pemrosesan pemodelan GWR di QGIS.
+          <strong>REPDiM</strong> (<em>Regional Economic Productivity Distribution Mapping</em>) — plugin QGIS untuk penurunan skala (<em>downscaling</em>) PDRB ke skala spasial yang lebih kecil menggunakan <em>Geographically Weighted Regression</em> (GWR) guna memodelkan heterogenitas ekonomi lokal secara spasial dan temporal atas keterbatasan data PDRB agregat.
         </p>
 
         <div class="hero-actions">
@@ -625,7 +650,7 @@
       </div>
 
       <div class="callout" data-i18n="lulc_callout">
-        <strong>Catatan Skema Tutupan Lahan:</strong> Klasifikasi 17 kelas tutupan lahan (LULC) beserta daftar kode sektor primer maupun sekunder/tersier dalam dokumentasi ini hanyalah <strong>contoh bawaan</strong>. Pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.
+        <strong>Catatan Skema Tutupan Lahan:</strong> Referensi 17 kelas tutupan lahan menggunakan skema <code>LC_Type1</code> (IGBP) dari <code>MODIS/061/MCD12Q1</code>, sedangkan pemetaan kelompok sektor primer maupun sekunder/tersier bersifat <strong>contoh bawaan</strong> yang dapat disesuaikan sesuai kebutuhan analisis.
       </div>
 
       <div class="bento-steps">
@@ -709,16 +734,19 @@
     <!-- LULC EXAMPLE TABLE -->
     <section id="lulc">
       <div class="sec-head">
-        <h2 data-i18n="lulc_title">Contoh Taksonomi LULC (17 Kelas) &amp; Pengelompokan Sektor</h2>
-        <p data-i18n="lulc_desc">Contoh pemetaan kelas tutupan lahan standar—kode dapat disesuaikan pada parameter Step 2.</p>
+        <h2 data-i18n="lulc_title">Referensi Kelas LULC (MODIS MCD12Q1 — LC_Type1)</h2>
+        <p data-i18n="lulc_desc">
+          Mengacu pada skema klasifikasi tahunan IGBP (17 kelas, 500 m) pada <a href="https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD12Q1?hl=id#bands" target="_blank" rel="noopener noreferrer">MODIS/061/MCD12Q1 (LC_Type1)</a>; kode sektor dapat disesuaikan di Step 2.
+        </p>
       </div>
 
       <div class="table-card">
         <table>
           <thead>
             <tr>
-              <th style="width: 90px;" data-i18n="th_code">Kode</th>
-              <th data-i18n="th_class">Kelas Tutupan Lahan (Contoh Bawaan)</th>
+              <th style="width: 85px;" data-i18n="th_code">Kode</th>
+              <th data-i18n="th_class">Kelas Tutupan Lahan (LC_Type1 — IGBP)</th>
+              <th style="width: 155px;" data-i18n="th_color">Warna MODIS</th>
               <th style="width: 270px;" data-i18n="th_sector">Kelompok Sektor PDRB</th>
             </tr>
           </thead>
@@ -761,7 +789,7 @@
         nav_install: "Cara Instalasi",
         nav_lulc: "Contoh Kelas LULC",
         nav_code: "Pratinjau Skrip",
-        hero_subtitle: "<strong>Regional Economic Productivity Distribution Mapping</strong> — alat otomasi persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; tutupan lahan (LULC), alokasi awal PDRB sektoral, hingga pasca-pemrosesan pemodelan GWR di QGIS.",
+        hero_subtitle: "<strong>REPDiM</strong> (<em>Regional Economic Productivity Distribution Mapping</em>) — plugin QGIS untuk penurunan skala (<em>downscaling</em>) PDRB ke skala spasial yang lebih kecil menggunakan <em>Geographically Weighted Regression</em> (GWR) guna memodelkan heterogenitas ekonomi lokal secara spasial dan temporal atas keterbatasan data PDRB agregat.",
         btn_download_zip: "Unduh Paket Plugin (repdim_tool.zip)",
         hero_hint: "Rekomendasi untuk instalasi 1-klik lewat menu Plugins &rarr; Install from ZIP di QGIS",
         btn_py: "Unduh repdim_workflow_algorithms.py",
@@ -769,7 +797,7 @@
         btn_guide: "Unduh PANDUAN_REPDIM.md",
         wf_title: "Alur Kerja REPDiM di QGIS (Step 0 – Step 4)",
         wf_desc: "Urutan tahapan pemrosesan dari penyeragaman sistem koordinat hingga pemetaan distribusi estimasi PDRB.",
-        lulc_callout: "<strong>Catatan Skema Tutupan Lahan:</strong> Klasifikasi 17 kelas tutupan lahan (LULC) beserta daftar kode sektor primer maupun sekunder/tersier dalam dokumentasi ini hanyalah <strong>contoh bawaan</strong>. Pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.",
+        lulc_callout: "<strong>Catatan Skema Tutupan Lahan:</strong> Referensi 17 kelas tutupan lahan menggunakan skema <code>LC_Type1</code> (IGBP) dari <code>MODIS/061/MCD12Q1</code>, sedangkan pemetaan kelompok sektor primer maupun sekunder/tersier bersifat <strong>contoh bawaan</strong> yang dapat disesuaikan sesuai kebutuhan analisis.",
         s0_title: "Reprojection & CRS Harmonization",
         s0_desc: "Menyamakan sistem koordinat referensi (CRS) seluruh <em>layer</em> input (raster LULC, batas administrasi, raster tambahan, titik POI, dan jaringan jalan) ke proyeksi terukur yang seragam (misalnya <code>EPSG:32749</code> / UTM) sebelum pengolahan spasial dilakukan.",
         s1_title: "Prepare Grid & Spatial Variables",
@@ -786,10 +814,11 @@
         inst_m1_list: "<li>Unduh berkas <strong><code>repdim_tool.zip</code></strong> pada tombol di bagian atas halaman.</li><li>Buka aplikasi <strong>QGIS</strong>, lalu klik menu <strong>Plugins &rarr; Manage and Install Plugins...</strong></li><li>Pilih tab <strong>Install from ZIP</strong>, arahkan ke berkas <code>repdim_tool.zip</code>, dan klik <strong>Install Plugin</strong>.</li><li>Buka <strong>Processing Toolbox</strong> di panel kanan dan pastikan grup <strong>REPDiM Workflow</strong> telah muncul.</li>",
         inst_m2_title: "Cara 2: Penyalinan Manual ke Folder Profil QGIS",
         inst_m2_list: "<li>Ekstrak paket <em>plugin</em> sehingga terbentuk folder <code>repdim_tool</code> berisi berkas <code>.py</code> dan <code>metadata.txt</code>.</li><li>Buka direktori profil QGIS: <code>%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\</code></li><li>Tempelkan folder <code>repdim_tool</code> ke dalam direktori tersebut.</li><li>Tutup dan buka kembali <strong>QGIS</strong> untuk memuat <em>plugin</em>.</li>",
-        lulc_title: "Contoh Taksonomi LULC (17 Kelas) & Pengelompokan Sektor",
-        lulc_desc: "Contoh pemetaan kelas tutupan lahan standar—kode dapat disesuaikan pada parameter Step 2.",
+        lulc_title: "Referensi Kelas LULC (MODIS MCD12Q1 — LC_Type1)",
+        lulc_desc: "Mengacu pada skema klasifikasi tahunan IGBP (17 kelas, 500 m) pada <a href=\"https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD12Q1?hl=id#bands\" target=\"_blank\" rel=\"noopener noreferrer\">MODIS/061/MCD12Q1 (LC_Type1)</a>; kode sektor dapat disesuaikan di Step 2.",
         th_code: "Kode",
-        th_class: "Kelas Tutupan Lahan (Contoh Bawaan)",
+        th_class: "Kelas Tutupan Lahan (LC_Type1 — IGBP)",
+        th_color: "Warna MODIS",
         th_sector: "Kelompok Sektor PDRB",
         code_title: "Pratinjau Skrip Algoritma Utama",
         code_desc: "Kode sumber <code>repdim_workflow_algorithms.py</code> untuk Step 1, Step 2, dan Step 4.",
@@ -802,7 +831,7 @@
         nav_install: "Installation",
         nav_lulc: "Sample LULC Classes",
         nav_code: "Code Preview",
-        hero_subtitle: "<strong>Regional Economic Productivity Distribution Mapping</strong> — an automated QGIS workflow for boundary-clipped grid generation (<code>native:intersection</code>), spatial &amp; land-cover variable extraction, regional GRDP allocation, and GWR post-processing.",
+        hero_subtitle: "<strong>REPDiM</strong> (<em>Regional Economic Productivity Distribution Mapping</em>) — a QGIS plugin for downscaling GRDP to a finer spatial scale using <em>Geographically Weighted Regression</em> (GWR) to capture local economic heterogeneity spatially and temporally beyond aggregate GRDP data.",
         btn_download_zip: "Download Plugin Package (repdim_tool.zip)",
         hero_hint: "Recommended for 1-click installation via Plugins &rarr; Install from ZIP in QGIS",
         btn_py: "Download repdim_workflow_algorithms.py",
@@ -810,7 +839,7 @@
         btn_guide: "Download PANDUAN_REPDIM.md",
         wf_title: "REPDiM Workflow in QGIS (Step 0 – Step 4)",
         wf_desc: "End-to-end spatial processing pipeline from CRS harmonization to downscaled GRDP mapping.",
-        lulc_callout: "<strong>Land Cover Classification Note:</strong> The 17-class LULC taxonomy and default primary/secondary-tertiary sector code lists shown here are <strong>illustrative examples only</strong>. Users can customize class codes and sector mappings to match their own land-cover datasets.",
+        lulc_callout: "<strong>Land Cover Schema Note:</strong> The 17-class reference follows the <code>LC_Type1</code> (IGBP) scheme from <code>MODIS/061/MCD12Q1</code>, while primary and secondary/tertiary sector mappings are <strong>default examples</strong> that can be customized for your analysis.",
         s0_title: "Reprojection & CRS Harmonization",
         s0_desc: "Harmonizes the Coordinate Reference System (CRS) across all input layers (LULC raster, administrative boundaries, auxiliary rasters, POI points, and road networks) into a unified metric projection (e.g., <code>EPSG:32749</code> / UTM) prior to spatial analysis.",
         s1_title: "Prepare Grid & Spatial Variables",
@@ -827,10 +856,11 @@
         inst_m1_list: "<li>Download the <strong><code>repdim_tool.zip</code></strong> archive using the primary button above.</li><li>Open <strong>QGIS</strong> and navigate to <strong>Plugins &rarr; Manage and Install Plugins...</strong></li><li>Select the <strong>Install from ZIP</strong> tab, browse to <code>repdim_tool.zip</code>, and click <strong>Install Plugin</strong>.</li><li>Open the <strong>Processing Toolbox</strong> panel and verify that <strong>REPDiM Workflow</strong> appears.</li>",
         inst_m2_title: "Method 2: Manual Copy to QGIS Profile Folder",
         inst_m2_list: "<li>Extract the plugin archive so you have the <code>repdim_tool</code> folder containing the <code>.py</code> files and <code>metadata.txt</code>.</li><li>Open your QGIS plugins directory: <code>%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\</code></li><li>Paste the <code>repdim_tool</code> folder into that directory.</li><li>Restart <strong>QGIS</strong> to load the plugin.</li>",
-        lulc_title: "Sample LULC Taxonomy (17 Classes) & Sector Grouping",
-        lulc_desc: "Default reference land-cover classes—codes can be freely adjusted in Step 2 parameters.",
+        lulc_title: "Reference LULC Classes (MODIS MCD12Q1 — LC_Type1)",
+        lulc_desc: "Based on the yearly IGBP classification scheme (17 classes, 500 m) in <a href=\"https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD12Q1?hl=id#bands\" target=\"_blank\" rel=\"noopener noreferrer\">MODIS/061/MCD12Q1 (LC_Type1)</a>; sector codes can be adjusted in Step 2.",
         th_code: "Code",
-        th_class: "Land Cover Class (Default Example)",
+        th_class: "Land Cover Class (LC_Type1 — IGBP)",
+        th_color: "MODIS Color",
         th_sector: "GRDP Sector Group",
         code_title: "Core Algorithm Script Preview",
         code_desc: "Source code of <code>repdim_workflow_algorithms.py</code> covering Step 1, Step 2, and Step 4.",
@@ -841,23 +871,23 @@
     };
 
     const lulcClasses = [
-      [1, "Evergreen Needleleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
-      [2, "Evergreen Broadleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
-      [3, "Deciduous Needleleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
-      [4, "Deciduous Broadleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
-      [5, "Mixed Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
-      [6, "Closed Shrublands", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
-      [7, "Open Shrublands", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
-      [8, "Woody Savannas", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
-      [9, "Savannas", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
-      [10, "Grasslands", { id: "Primer (Padang Rumput)", en: "Primary (Grassland)" }, "primer"],
-      [11, "Permanent Wetlands", { id: "Opsional / Lainnya", en: "Optional / Other" }, "other"],
-      [12, "Croplands", { id: "Primer (Pertanian)", en: "Primary (Agriculture)" }, "primer"],
-      [13, "Urban and Built-up Lands", { id: "Sekunder & Tersier", en: "Secondary & Tertiary" }, "sekunder"],
-      [14, "Cropland/Natural Vegetation Mosaics", { id: "Primer (Pertanian & Vegetasi)", en: "Primary (Cropland Mosaic)" }, "primer"],
-      [15, "Permanent Snow and Ice", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
-      [16, "Barren", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
-      [17, "Water Bodies", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"]
+      [1, "Evergreen Needleleaf Forests", "#05450a", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [2, "Evergreen Broadleaf Forests", "#086a10", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [3, "Deciduous Needleleaf Forests", "#54a708", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [4, "Deciduous Broadleaf Forests", "#78d203", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [5, "Mixed Forests", "#009900", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [6, "Closed Shrublands", "#c6b044", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
+      [7, "Open Shrublands", "#dcd159", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
+      [8, "Woody Savannas", "#dade48", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
+      [9, "Savannas", "#fbff13", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
+      [10, "Grasslands", "#b6ff05", { id: "Primer (Padang Rumput)", en: "Primary (Grassland)" }, "primer"],
+      [11, "Permanent Wetlands", "#27ff87", { id: "Opsional / Lainnya", en: "Optional / Other" }, "other"],
+      [12, "Croplands", "#c24f44", { id: "Primer (Pertanian)", en: "Primary (Agriculture)" }, "primer"],
+      [13, "Urban and Built-up Lands", "#a5a5a5", { id: "Sekunder & Tersier", en: "Secondary & Tertiary" }, "sekunder"],
+      [14, "Cropland/Natural Vegetation Mosaics", "#ff6d4c", { id: "Primer (Pertanian & Vegetasi)", en: "Primary (Cropland Mosaic)" }, "primer"],
+      [15, "Permanent Snow and Ice", "#69fff8", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
+      [16, "Barren", "#f9ffa4", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
+      [17, "Water Bodies", "#1c0dff", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"]
     ];
 
     let currentLang = "id";
@@ -865,10 +895,15 @@
     function renderLulcTable(lang) {
       const tbody = document.getElementById("lulc-table-body");
       tbody.innerHTML = "";
-      lulcClasses.forEach(([code, name, roleObj, type]) => {
+      lulcClasses.forEach(([code, name, color, roleObj, type]) => {
         const tr = document.createElement("tr");
         const tagClass = type === "primer" ? "tag-primer" : type === "sekunder" ? "tag-sekunder" : "tag-other";
-        tr.innerHTML = `<td><code>${code}</code></td><td>${name}</td><td><span class="sector-tag ${tagClass}">${roleObj[lang]}</span></td>`;
+        tr.innerHTML = `
+          <td><code>${code}</code></td>
+          <td>${name}</td>
+          <td><span class="swatch-cell"><span class="swatch-box" style="background-color:${color};"></span><span>${color}</span></span></td>
+          <td><span class="sector-tag ${tagClass}">${roleObj[lang]}</span></td>
+        `;
         tbody.appendChild(tr);
       });
     }
@@ -1478,7 +1513,7 @@ deprecated=False
 
     const guideText = `# REPDiM QGIS Plugin User Guide / Panduan Penggunaan
 
-Note / Catatan: The 17-class LULC taxonomy and sector codes in this documentation are illustrative examples only and can be customized to fit your dataset.
+Note / Catatan: Reference LULC classes follow MODIS/061/MCD12Q1 (LC_Type1 - IGBP), and sector groupings are illustrative examples that can be customized in Step 2.
 
 1. Step 0 (Reprojection): Harmonize CRS across all layers (e.g., EPSG:32749).
 2. Step 1 (Prepare Grid): Generate boundary-clipped grids and extract spatial variables.
