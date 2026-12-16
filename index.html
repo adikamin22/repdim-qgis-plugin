@@ -1,173 +1,896 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REPDiM QGIS Plugin — Portal Unduhan & Dokumentasi</title>
+  <title>REPDiM QGIS Plugin — Regional Economic Productivity Distribution Mapping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1120;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --border: rgba(148, 163, 184, 0.2);
+      /* Light Mode (Default) - Modern Emerald & Crisp Slate */
+      --bg: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.86);
+      --hero-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 253, 244, 0.84) 50%, rgba(255, 255, 255, 0.88) 100%);
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-light: #ecfdf5;
+      --primary-border: rgba(5, 150, 105, 0.25);
+      --primary-glow: rgba(16, 185, 129, 0.22);
+      --amber-bg: #fffbeb;
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --amber-text: #92400e;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 48px -12px rgba(5, 150, 105, 0.14);
+      --hero-bg-image: url('hero-bg.png');
     }
+
+    /* Automatically adapts to Browser / OS Dark Mode */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #070d14;
+        --bg-subtle: #0d1520;
+        --surface: #111b27;
+        --surface-glass: rgba(17, 27, 39, 0.85);
+        --hero-overlay: linear-gradient(135deg, rgba(7, 13, 20, 0.92) 0%, rgba(6, 40, 29, 0.86) 50%, rgba(7, 13, 20, 0.90) 100%);
+        --code-bg: #05090f;
+        --code-header: #111b27;
+        --text: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --primary: #10b981;
+        --primary-hover: #34d399;
+        --primary-light: rgba(16, 185, 129, 0.12);
+        --primary-border: rgba(16, 185, 129, 0.28);
+        --primary-glow: rgba(16, 185, 129, 0.25);
+        --amber-bg: rgba(245, 158, 11, 0.10);
+        --amber-border: rgba(245, 158, 11, 0.28);
+        --amber-text: #fcd34d;
+        --border: rgba(148, 163, 184, 0.14);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+        --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+      }
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 1020px;
+
+    /* Sticky Glass Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
-    header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2rem;
-      margin-bottom: 2rem;
-    }
-    h1 { margin: 0 0 0.5rem; font-size: 2rem; }
-    h2 { margin: 2rem 0 0.75rem; font-size: 1.35rem; color: var(--accent); }
-    p.lead { color: var(--muted); margin: 0 0 1.25rem; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    button, .btn {
-      background: var(--accent);
-      color: #06202a;
-      border: none;
-      border-radius: 10px;
-      padding: 0.65rem 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+      color: var(--text);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
-    button.secondary {
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+
+    /* Language Switcher Pill */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px var(--primary-glow);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    /* Modern Hero Section with Raster Map Watermark Background */
+    .hero {
+      position: relative;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 3.25rem 2.75rem;
+      margin-bottom: 2.75rem;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      background-color: var(--surface);
+      background-image: var(--hero-overlay), var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+      text-align: center;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      margin: 0 auto 2rem;
+      max-width: 680px;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 0.14rem 0.42rem;
+      border-radius: 6px;
+      color: var(--primary);
+    }
+
+    /* Action Buttons */
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 0.85rem 1.6rem;
+      border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -6px rgba(5, 150, 105, 0.6);
+    }
+
+    .hero-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .secondary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.35rem;
+    }
+
+    .btn-sec {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.52rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
     }
-    .card {
+
+    .btn-sec:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Section Header */
+    .sec-head {
+      margin: 3rem 0 1.25rem;
+    }
+
+    .sec-head h2 {
+      margin: 0 0 0.3rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .sec-head p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* Callout Banner */
+    .callout {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid #f59e0b;
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--amber-text);
+    }
+
+    /* Bento Steps Grid */
+    .bento-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .step-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 1.25rem;
+      border-radius: 18px;
+      padding: 1.45rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .step-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .step-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 7px;
+    }
+
+    .step-func {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .step-card h3 {
+      margin: 0.15rem 0 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Install Cards */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card h3 {
+      margin: 0 0 0.85rem;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .info-card ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+
+    .info-card li { margin-bottom: 0.5rem; }
+
+    /* Modern Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 0.5rem;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.55rem 0.7rem;
+
+    thead {
+      background: var(--bg-subtle);
+    }
+
+    th {
+      padding: 0.9rem 1.2rem;
       text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
     }
-    th { color: var(--accent); }
-    pre {
-      background: var(--surface-2);
+
+    td {
+      padding: 0.78rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-subtle); }
+
+    .sector-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .tag-primer { background: var(--primary-light); color: var(--primary); }
+    .tag-sekunder { background: rgba(14, 165, 233, 0.12); color: #0284c7; }
+    .tag-other { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* Code Box */
+    .code-shell {
+      background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.2rem;
+      background: var(--code-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+
+    .code-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-left: 0.5rem;
+    }
+
+    .copy-btn {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 0.36rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.25rem;
       overflow-x: auto;
-      font-size: 0.85rem;
+      max-height: 420px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.58;
       color: #e2e8f0;
     }
-    .badge-p { color: #4ade80; font-weight: 600; }
-    .badge-s { color: #38bdf8; font-weight: 600; }
-    .badge-o { color: #cbd5e1; }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 720px) {
+      .hero { padding: 2.25rem 1.35rem; }
+      .nav-links { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>REPDiM QGIS Plugin</h1>
-      <p class="lead">
-        Regional Economic Planning &amp; Distribution Model untuk QGIS 3 — persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; LULC (17 kelas), serta alokasi PDRB primer dan sekunder/tersier per wilayah.
-      </p>
-      <div class="btn-row">
-        <a class="btn" href="repdim_tool.zip" download>Unduh Plugin (ZIP)</a>
-        <button onclick="downloadFile('repdim_workflow_algorithms.py', pyCode)">Unduh repdim_workflow_algorithms.py</button>
-        <button class="secondary" onclick="downloadFile('metadata.txt', metaText)">Unduh metadata.txt</button>
-        <button class="secondary" onclick="downloadFile('PANDUAN_REPDIM.md', guideText)">Unduh PANDUAN_REPDIM.md</button>
-        <button class="secondary" onclick="copyCode()">Salin Kode Python</button>
+
+  <!-- NAVBAR (No "R" logo icon, clean brand text + language switcher) -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>REPDiM QGIS</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#workflow" data-i18n="nav_workflow">Alur Step 0–4</a>
+          <a href="#install" data-i18n="nav_install">Cara Instalasi</a>
+          <a href="#lulc" data-i18n="nav_lulc">Contoh Kelas LULC</a>
+          <a href="#code" data-i18n="nav_code">Pratinjau Skrip</a>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-id" onclick="setLanguage('id')">ID</button>
+          <button type="button" class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
+        </div>
       </div>
-    </header>
+    </div>
+  </nav>
 
-    <section class="card">
-  <h2>Alur Kerja Singkat di QGIS</h2>
-  <p class="lead" style="font-size: 0.92rem;">
-    <em>Catatan: Skema 17 kelas tutupan lahan (LULC) dan daftar kode sektor pada dokumentasi ini hanyalah <strong>contoh bawaan</strong>—pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.</em>
-  </p>
-  <ol>
-    <li><strong>Step 0 (Reprojection &amp; CRS Harmonization):</strong> Samakan sistem koordinat referensi (CRS) seluruh <em>layer</em> input ke proyeksi terukur yang seragam (misalnya EPSG:32749 / UTM) sebelum pengolahan spasial.</li>
-    <li><strong>Step 1 (Prepare Grid &amp; Spatial Variables):</strong> Buat grid persegi atau poligonisasi raster dasar, potong &amp; gabungkan atribut wilayah memakai <code>native:intersection</code>, lalu ekstrak statistik tutupan lahan/LULC (dengan <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) serta raster/POI/jalan tambahan.</li>
-    <li><strong>Step 2 (Land Cover &amp; Initial GRDP Allocation):</strong> Hitung alokasi <code>PDRB1</code> (sektor primer) dan <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom wilayah, pemetaan input <code>Wilayah=Nilai</code>, serta contoh daftar kode sektor yang dapat diubah sesuai kebutuhan.</li>
-    <li><strong>Step 3 (Spatial / GWR Modeling):</strong> Jalankan pemodelan spasial lokal / GWR menggunakan variabel spasial dan alokasi awal untuk menghasilkan estimasi PDRB terdistribusi (misalnya <code>b_y_pred</code>).</li>
-    <li><strong>Step 4 (Post-Processing &amp; Join to Grid):</strong> Bersihkan nilai prediksi negatif (opsional), hitung residual bila tersedia nilai aktual, dan gabungkan kembali ke <em>layer</em> grid target.</li>
-  </ol>
-</section>
+  <main class="container">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="badge-row">
+          <span class="badge">QGIS 3.22+ Processing Plugin</span>
+          <span class="badge">GWR Spatial Downscaling</span>
+          <span class="badge">Multi-Region GRDP Allocation</span>
+        </div>
 
-    <section class="card">
-      <h2>Contoh Taksonomi LULC (Kelas 1–17) &amp; Pengelompokan PDRB</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Kode</th>
-            <th>Kelas Tutupan Lahan (LULC)</th>
-            <th>Peran Produktif Umum</th>
-          </tr>
-        </thead>
-        <tbody id="lulc-table-body"></tbody>
-      </table>
+        <h1>REPDiM QGIS Plugin</h1>
+        <p class="subtitle" data-i18n="hero_subtitle">
+          <strong>Regional Economic Productivity Distribution Mapping</strong> — alat otomasi persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; tutupan lahan (LULC), alokasi awal PDRB sektoral, hingga pasca-pemrosesan pemodelan GWR di QGIS.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="repdim_tool.zip" download>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btn_download_zip">Unduh Paket Plugin (repdim_tool.zip)</span>
+          </a>
+          <span class="hero-hint" data-i18n="hero_hint">Rekomendasi untuk instalasi 1-klik lewat menu Plugins &rarr; Install from ZIP di QGIS</span>
+
+          <div class="secondary-bar">
+            <button class="btn-sec" onclick="downloadFile('repdim_workflow_algorithms.py', pyCode)" data-i18n="btn_py">Unduh repdim_workflow_algorithms.py</button>
+            <button class="btn-sec" onclick="downloadFile('metadata.txt', metaText)" data-i18n="btn_meta">Unduh metadata.txt</button>
+            <button class="btn-sec" onclick="downloadFile('PANDUAN_REPDIM.md', guideText)" data-i18n="btn_guide">Unduh PANDUAN_REPDIM.md</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Pratinjau Skrip <code>repdim_workflow_algorithms.py</code></h2>
-      <pre id="code-preview"></pre>
+    <!-- WORKFLOW STEP 0 - 4 -->
+    <section id="workflow">
+      <div class="sec-head">
+        <h2 data-i18n="wf_title">Alur Kerja REPDiM di QGIS (Step 0 – Step 4)</h2>
+        <p data-i18n="wf_desc">Urutan tahapan pemrosesan dari penyeragaman sistem koordinat hingga pemetaan distribusi estimasi PDRB.</p>
+      </div>
+
+      <div class="callout" data-i18n="lulc_callout">
+        <strong>Catatan Skema Tutupan Lahan:</strong> Klasifikasi 17 kelas tutupan lahan (LULC) beserta daftar kode sektor primer maupun sekunder/tersier dalam dokumentasi ini hanyalah <strong>contoh bawaan</strong>. Pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.
+      </div>
+
+      <div class="bento-steps">
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-pill">STEP 0</span>
+            <span class="step-func">step0_reproject_all.py</span>
+          </div>
+          <h3 data-i18n="s0_title">Reprojection &amp; CRS Harmonization</h3>
+          <p data-i18n="s0_desc">Menyamakan sistem koordinat referensi (CRS) seluruh <em>layer</em> input (raster LULC, batas administrasi, raster tambahan, titik POI, dan jaringan jalan) ke proyeksi terukur yang seragam (misalnya <code>EPSG:32749</code> / UTM) sebelum pengolahan spasial dilakukan.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-pill">STEP 1</span>
+            <span class="step-func">repdim_step1_prepare_grid</span>
+          </div>
+          <h3 data-i18n="s1_title">Prepare Grid &amp; Spatial Variables</h3>
+          <p data-i18n="s1_desc">Membentuk grid persegi atau poligonisasi raster dasar, memotong serta menggabungkan atribut batas wilayah melalui <code>native:intersection</code>, dan mengekstrak kode LULC (dengan mekanisme <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) beserta rata-rata raster tambahan, jumlah POI, panjang jalan, ID grid, dan koordinat <em>centroid</em>.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-pill">STEP 2</span>
+            <span class="step-func">repdim_step2_allocate_grdp</span>
+          </div>
+          <h3 data-i18n="s2_title">Land Cover &amp; Initial GRDP Allocation</h3>
+          <p data-i18n="s2_desc">Memberikan label kelas tutupan lahan dan menghitung alokasi awal <code>PDRB1</code> (sektor primer) serta <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom batas wilayah, pemetaan input <code>Wilayah=Nilai</code>, dan daftar kode kelas sektor yang dapat disesuaikan.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-pill">STEP 3</span>
+            <span class="step-func">repdim_gwr_engine.py</span>
+          </div>
+          <h3 data-i18n="s3_title">Spatial / GWR Modeling</h3>
+          <p data-i18n="s3_desc">Menjalankan kalibrasi <em>Geographically Weighted Regression</em> (GWR) secara terpisah untuk sektor primer dan sektor sekunder/tersier menggunakan prediktor spasial terkait guna menghasilkan estimasi distribusi PDRB lokal (misalnya <code>b_y_pred</code> / <code>yhat</code>).</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-top">
+            <span class="step-pill">STEP 4</span>
+            <span class="step-func">repdim_step4_postprocess</span>
+          </div>
+          <h3 data-i18n="s4_title">Post-Processing &amp; Join to Grid</h3>
+          <p data-i18n="s4_desc">Membersihkan anomali nilai prediksi negatif menjadi <code>0</code> (opsional), menghitung residual apabila nilai aktual tersedia (<code>est_resid</code>), serta menggabungkan hasil akhir (<code>est_grdp</code>) ke <em>layer</em> poligon grid target.</p>
+        </div>
+      </div>
     </section>
-  </div>
+
+    <!-- INSTALLATION GUIDE -->
+    <section id="install">
+      <div class="sec-head">
+        <h2 data-i18n="inst_title">Panduan Instalasi di QGIS</h2>
+        <p data-i18n="inst_desc">Pilih salah satu metode pemasangan berikut untuk mengaktifkan panel REPDiM Workflow.</p>
+      </div>
+
+      <div class="install-grid">
+        <div class="info-card">
+          <h3 data-i18n="inst_m1_title">Cara 1: Melalui Menu Install from ZIP (Disarankan)</h3>
+          <ol data-i18n="inst_m1_list">
+            <li>Unduh berkas <strong><code>repdim_tool.zip</code></strong> pada tombol di bagian atas halaman.</li>
+            <li>Buka aplikasi <strong>QGIS</strong>, lalu klik menu <strong>Plugins &rarr; Manage and Install Plugins...</strong></li>
+            <li>Pilih tab <strong>Install from ZIP</strong>, arahkan ke berkas <code>repdim_tool.zip</code>, dan klik <strong>Install Plugin</strong>.</li>
+            <li>Buka <strong>Processing Toolbox</strong> di panel kanan dan pastikan grup <strong>REPDiM Workflow</strong> telah muncul.</li>
+          </ol>
+        </div>
+
+        <div class="info-card">
+          <h3 data-i18n="inst_m2_title">Cara 2: Penyalinan Manual ke Folder Profil QGIS</h3>
+          <ol data-i18n="inst_m2_list">
+            <li>Ekstrak paket <em>plugin</em> sehingga terbentuk folder <code>repdim_tool</code> berisi berkas <code>.py</code> dan <code>metadata.txt</code>.</li>
+            <li>Buka direktori profil QGIS: <code>%APPDATA%\QGIS\QGIS3\profiles\default\python\plugins\</code></li>
+            <li>Tempelkan folder <code>repdim_tool</code> ke dalam direktori tersebut.</li>
+            <li>Tutup dan buka kembali <strong>QGIS</strong> untuk memuat <em>plugin</em>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- LULC EXAMPLE TABLE -->
+    <section id="lulc">
+      <div class="sec-head">
+        <h2 data-i18n="lulc_title">Contoh Taksonomi LULC (17 Kelas) &amp; Pengelompokan Sektor</h2>
+        <p data-i18n="lulc_desc">Contoh pemetaan kelas tutupan lahan standar—kode dapat disesuaikan pada parameter Step 2.</p>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 90px;" data-i18n="th_code">Kode</th>
+              <th data-i18n="th_class">Kelas Tutupan Lahan (Contoh Bawaan)</th>
+              <th style="width: 270px;" data-i18n="th_sector">Kelompok Sektor PDRB</th>
+            </tr>
+          </thead>
+          <tbody id="lulc-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CODE PREVIEW -->
+    <section id="code">
+      <div class="sec-head">
+        <h2 data-i18n="code_title">Pratinjau Skrip Algoritma Utama</h2>
+        <p data-i18n="code_desc">Kode sumber <code>repdim_workflow_algorithms.py</code> untuk Step 1, Step 2, dan Step 4.</p>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-bar">
+          <div class="code-dots">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="code-title">repdim_workflow_algorithms.py</span>
+          </div>
+          <button class="copy-btn" id="copy-btn" onclick="copyCode()" data-i18n="btn_copy">Salin Kode</button>
+        </div>
+        <pre id="code-preview"></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span><strong>REPDiM</strong> — Regional Economic Productivity Distribution Mapping</span>
+      <span data-i18n="footer_right">Dikembangkan untuk analisis spasial &amp; <em>downscaling</em> PDRB di QGIS 3</span>
+    </footer>
+  </main>
 
   <script>
+    const translations = {
+      id: {
+        nav_workflow: "Alur Step 0–4",
+        nav_install: "Cara Instalasi",
+        nav_lulc: "Contoh Kelas LULC",
+        nav_code: "Pratinjau Skrip",
+        hero_subtitle: "<strong>Regional Economic Productivity Distribution Mapping</strong> — alat otomasi persiapan grid per batas wilayah (<code>native:intersection</code>), ekstraksi variabel spasial &amp; tutupan lahan (LULC), alokasi awal PDRB sektoral, hingga pasca-pemrosesan pemodelan GWR di QGIS.",
+        btn_download_zip: "Unduh Paket Plugin (repdim_tool.zip)",
+        hero_hint: "Rekomendasi untuk instalasi 1-klik lewat menu Plugins &rarr; Install from ZIP di QGIS",
+        btn_py: "Unduh repdim_workflow_algorithms.py",
+        btn_meta: "Unduh metadata.txt",
+        btn_guide: "Unduh PANDUAN_REPDIM.md",
+        wf_title: "Alur Kerja REPDiM di QGIS (Step 0 – Step 4)",
+        wf_desc: "Urutan tahapan pemrosesan dari penyeragaman sistem koordinat hingga pemetaan distribusi estimasi PDRB.",
+        lulc_callout: "<strong>Catatan Skema Tutupan Lahan:</strong> Klasifikasi 17 kelas tutupan lahan (LULC) beserta daftar kode sektor primer maupun sekunder/tersier dalam dokumentasi ini hanyalah <strong>contoh bawaan</strong>. Pengguna dapat menyesuaikan kode kelas serta pemetaan sektor sesuai data dan klasifikasi masing-masing.",
+        s0_title: "Reprojection & CRS Harmonization",
+        s0_desc: "Menyamakan sistem koordinat referensi (CRS) seluruh <em>layer</em> input (raster LULC, batas administrasi, raster tambahan, titik POI, dan jaringan jalan) ke proyeksi terukur yang seragam (misalnya <code>EPSG:32749</code> / UTM) sebelum pengolahan spasial dilakukan.",
+        s1_title: "Prepare Grid & Spatial Variables",
+        s1_desc: "Membentuk grid persegi atau poligonisasi raster dasar, memotong serta menggabungkan atribut batas wilayah melalui <code>native:intersection</code>, dan mengekstrak kode LULC (dengan mekanisme <em>fallback</em> Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample) beserta rata-rata raster tambahan, jumlah POI, panjang jalan, ID grid, dan koordinat <em>centroid</em>.",
+        s2_title: "Land Cover & Initial GRDP Allocation",
+        s2_desc: "Memberikan label kelas tutupan lahan dan menghitung alokasi awal <code>PDRB1</code> (sektor primer) serta <code>PDRB23</code> (sektor sekunder &amp; tersier) per wilayah berdasarkan kolom batas wilayah, pemetaan input <code>Wilayah=Nilai</code>, dan daftar kode kelas sektor yang dapat disesuaikan.",
+        s3_title: "Spatial / GWR Modeling",
+        s3_desc: "Menjalankan kalibrasi <em>Geographically Weighted Regression</em> (GWR) secara terpisah untuk sektor primer dan sektor sekunder/tersier menggunakan prediktor spasial terkait guna menghasilkan estimasi distribusi PDRB lokal (misalnya <code>b_y_pred</code> / <code>yhat</code>).",
+        s4_title: "Post-Processing & Join to Grid",
+        s4_desc: "Membersihkan anomali nilai prediksi negatif menjadi <code>0</code> (opsional), menghitung residual apabila nilai aktual tersedia (<code>est_resid</code>), serta menggabungkan hasil akhir (<code>est_grdp</code>) ke <em>layer</em> poligon grid target.",
+        inst_title: "Panduan Instalasi di QGIS",
+        inst_desc: "Pilih salah satu metode pemasangan berikut untuk mengaktifkan panel REPDiM Workflow.",
+        inst_m1_title: "Cara 1: Melalui Menu Install from ZIP (Disarankan)",
+        inst_m1_list: "<li>Unduh berkas <strong><code>repdim_tool.zip</code></strong> pada tombol di bagian atas halaman.</li><li>Buka aplikasi <strong>QGIS</strong>, lalu klik menu <strong>Plugins &rarr; Manage and Install Plugins...</strong></li><li>Pilih tab <strong>Install from ZIP</strong>, arahkan ke berkas <code>repdim_tool.zip</code>, dan klik <strong>Install Plugin</strong>.</li><li>Buka <strong>Processing Toolbox</strong> di panel kanan dan pastikan grup <strong>REPDiM Workflow</strong> telah muncul.</li>",
+        inst_m2_title: "Cara 2: Penyalinan Manual ke Folder Profil QGIS",
+        inst_m2_list: "<li>Ekstrak paket <em>plugin</em> sehingga terbentuk folder <code>repdim_tool</code> berisi berkas <code>.py</code> dan <code>metadata.txt</code>.</li><li>Buka direktori profil QGIS: <code>%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\</code></li><li>Tempelkan folder <code>repdim_tool</code> ke dalam direktori tersebut.</li><li>Tutup dan buka kembali <strong>QGIS</strong> untuk memuat <em>plugin</em>.</li>",
+        lulc_title: "Contoh Taksonomi LULC (17 Kelas) & Pengelompokan Sektor",
+        lulc_desc: "Contoh pemetaan kelas tutupan lahan standar—kode dapat disesuaikan pada parameter Step 2.",
+        th_code: "Kode",
+        th_class: "Kelas Tutupan Lahan (Contoh Bawaan)",
+        th_sector: "Kelompok Sektor PDRB",
+        code_title: "Pratinjau Skrip Algoritma Utama",
+        code_desc: "Kode sumber <code>repdim_workflow_algorithms.py</code> untuk Step 1, Step 2, dan Step 4.",
+        btn_copy: "Salin Kode",
+        btn_copied: "Tersalin ✓",
+        footer_right: "Dikembangkan untuk analisis spasial &amp; <em>downscaling</em> PDRB di QGIS 3"
+      },
+      en: {
+        nav_workflow: "Workflow Step 0–4",
+        nav_install: "Installation",
+        nav_lulc: "Sample LULC Classes",
+        nav_code: "Code Preview",
+        hero_subtitle: "<strong>Regional Economic Productivity Distribution Mapping</strong> — an automated QGIS workflow for boundary-clipped grid generation (<code>native:intersection</code>), spatial &amp; land-cover variable extraction, regional GRDP allocation, and GWR post-processing.",
+        btn_download_zip: "Download Plugin Package (repdim_tool.zip)",
+        hero_hint: "Recommended for 1-click installation via Plugins &rarr; Install from ZIP in QGIS",
+        btn_py: "Download repdim_workflow_algorithms.py",
+        btn_meta: "Download metadata.txt",
+        btn_guide: "Download PANDUAN_REPDIM.md",
+        wf_title: "REPDiM Workflow in QGIS (Step 0 – Step 4)",
+        wf_desc: "End-to-end spatial processing pipeline from CRS harmonization to downscaled GRDP mapping.",
+        lulc_callout: "<strong>Land Cover Classification Note:</strong> The 17-class LULC taxonomy and default primary/secondary-tertiary sector code lists shown here are <strong>illustrative examples only</strong>. Users can customize class codes and sector mappings to match their own land-cover datasets.",
+        s0_title: "Reprojection & CRS Harmonization",
+        s0_desc: "Harmonizes the Coordinate Reference System (CRS) across all input layers (LULC raster, administrative boundaries, auxiliary rasters, POI points, and road networks) into a unified metric projection (e.g., <code>EPSG:32749</code> / UTM) prior to spatial analysis.",
+        s1_title: "Prepare Grid & Spatial Variables",
+        s1_desc: "Generates square grids or polygonizes base rasters, clips and inherits regional attributes via <code>native:intersection</code>, and extracts LULC codes (using a Majority &rarr; Min &rarr; Polygonize &rarr; Centroid sample fallback chain) along with auxiliary raster means, POI counts, road lengths, grid IDs, and centroid coordinates.",
+        s2_title: "Land Cover & Initial GRDP Allocation",
+        s2_desc: "Assigns land cover labels and computes initial per-grid GRDP allocations for primary (<code>PDRB1</code>) and secondary/tertiary (<code>PDRB23</code>) sectors per region using boundary fields, <code>Region=Value</code> mappings, and customizable sector class codes.",
+        s3_title: "Spatial / GWR Modeling",
+        s3_desc: "Calibrates separate Geographically Weighted Regression (GWR) models for primary and secondary/tertiary sectors using relevant spatial predictors to produce locally varying GRDP estimates (e.g., <code>b_y_pred</code> / <code>yhat</code>).",
+        s4_title: "Post-Processing & Join to Grid",
+        s4_desc: "Clamps negative predicted values to <code>0</code> (optional), computes residuals when actual values are provided (<code>est_resid</code>), and joins the finalized estimates (<code>est_grdp</code>) back onto the target grid polygon layer.",
+        inst_title: "QGIS Installation Guide",
+        inst_desc: "Choose either installation method below to enable the REPDiM Workflow toolbox.",
+        inst_m1_title: "Method 1: Install from ZIP (Recommended)",
+        inst_m1_list: "<li>Download the <strong><code>repdim_tool.zip</code></strong> archive using the primary button above.</li><li>Open <strong>QGIS</strong> and navigate to <strong>Plugins &rarr; Manage and Install Plugins...</strong></li><li>Select the <strong>Install from ZIP</strong> tab, browse to <code>repdim_tool.zip</code>, and click <strong>Install Plugin</strong>.</li><li>Open the <strong>Processing Toolbox</strong> panel and verify that <strong>REPDiM Workflow</strong> appears.</li>",
+        inst_m2_title: "Method 2: Manual Copy to QGIS Profile Folder",
+        inst_m2_list: "<li>Extract the plugin archive so you have the <code>repdim_tool</code> folder containing the <code>.py</code> files and <code>metadata.txt</code>.</li><li>Open your QGIS plugins directory: <code>%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\</code></li><li>Paste the <code>repdim_tool</code> folder into that directory.</li><li>Restart <strong>QGIS</strong> to load the plugin.</li>",
+        lulc_title: "Sample LULC Taxonomy (17 Classes) & Sector Grouping",
+        lulc_desc: "Default reference land-cover classes—codes can be freely adjusted in Step 2 parameters.",
+        th_code: "Code",
+        th_class: "Land Cover Class (Default Example)",
+        th_sector: "GRDP Sector Group",
+        code_title: "Core Algorithm Script Preview",
+        code_desc: "Source code of <code>repdim_workflow_algorithms.py</code> covering Step 1, Step 2, and Step 4.",
+        btn_copy: "Copy Code",
+        btn_copied: "Copied ✓",
+        footer_right: "Built for spatial analysis &amp; GRDP downscaling in QGIS 3"
+      }
+    };
+
     const lulcClasses = [
-      [1, "Evergreen Needleleaf Forests", "Primer (vegetasi/kehutanan)"],
-      [2, "Evergreen Broadleaf Forests", "Primer (vegetasi/kehutanan)"],
-      [3, "Deciduous Needleleaf Forests", "Primer (vegetasi/kehutanan)"],
-      [4, "Deciduous Broadleaf Forests", "Primer (vegetasi/kehutanan)"],
-      [5, "Mixed Forests", "Primer (vegetasi/kehutanan)"],
-      [6, "Closed Shrublands", "Primer (vegetasi/semak)"],
-      [7, "Open Shrublands", "Primer (vegetasi/semak)"],
-      [8, "Woody Savannas", "Primer (vegetasi/sabana)"],
-      [9, "Savannas", "Primer (vegetasi/sabana)"],
-      [10, "Grasslands", "Primer (padang rumput)"],
-      [11, "Permanent Wetlands", "Opsional / Lainnya"],
-      [12, "Croplands", "Primer (pertanian)"],
-      [13, "Urban and Built-up Lands", "Sekunder & Tersier"],
-      [14, "Cropland/Natural Vegetation Mosaics", "Primer (pertanian & vegetasi)"],
-      [15, "Permanent Snow and Ice", "Non-produktif / Lainnya"],
-      [16, "Barren", "Non-produktif / Lainnya"],
-      [17, "Water Bodies", "Non-produktif / Lainnya"]
+      [1, "Evergreen Needleleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [2, "Evergreen Broadleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [3, "Deciduous Needleleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [4, "Deciduous Broadleaf Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [5, "Mixed Forests", { id: "Primer (Kehutanan / Vegetasi)", en: "Primary (Forestry / Vegetation)" }, "primer"],
+      [6, "Closed Shrublands", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
+      [7, "Open Shrublands", { id: "Primer (Semak / Vegetasi)", en: "Primary (Shrubland / Vegetation)" }, "primer"],
+      [8, "Woody Savannas", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
+      [9, "Savannas", { id: "Primer (Sabana / Vegetasi)", en: "Primary (Savanna / Vegetation)" }, "primer"],
+      [10, "Grasslands", { id: "Primer (Padang Rumput)", en: "Primary (Grassland)" }, "primer"],
+      [11, "Permanent Wetlands", { id: "Opsional / Lainnya", en: "Optional / Other" }, "other"],
+      [12, "Croplands", { id: "Primer (Pertanian)", en: "Primary (Agriculture)" }, "primer"],
+      [13, "Urban and Built-up Lands", { id: "Sekunder & Tersier", en: "Secondary & Tertiary" }, "sekunder"],
+      [14, "Cropland/Natural Vegetation Mosaics", { id: "Primer (Pertanian & Vegetasi)", en: "Primary (Cropland Mosaic)" }, "primer"],
+      [15, "Permanent Snow and Ice", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
+      [16, "Barren", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"],
+      [17, "Water Bodies", { id: "Non-produktif / Lainnya", en: "Non-productive / Other" }, "other"]
     ];
 
-    const tbody = document.getElementById("lulc-table-body");
-    lulcClasses.forEach(([code, name, role]) => {
-      const tr = document.createElement("tr");
-      const cls = role.startsWith("Primer") ? "badge-p" : role.startsWith("Sekunder") ? "badge-s" : "badge-o";
-      tr.innerHTML = `<td>${code}</td><td>${name}</td><td class="${cls}">${role}</td>`;
-      tbody.appendChild(tr);
-    });
+    let currentLang = "id";
+
+    function renderLulcTable(lang) {
+      const tbody = document.getElementById("lulc-table-body");
+      tbody.innerHTML = "";
+      lulcClasses.forEach(([code, name, roleObj, type]) => {
+        const tr = document.createElement("tr");
+        const tagClass = type === "primer" ? "tag-primer" : type === "sekunder" ? "tag-sekunder" : "tag-other";
+        tr.innerHTML = `<td><code>${code}</code></td><td>${name}</td><td><span class="sector-tag ${tagClass}">${roleObj[lang]}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.setAttribute("data-lang", lang);
+
+      document.getElementById("btn-id").classList.toggle("active", lang === "id");
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+
+      const dict = translations[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      renderLulcTable(lang);
+    }
 
     const pyCode = `import re
 import processing
@@ -743,7 +1466,7 @@ class RepdimPostProcessAlgorithm(QgsProcessingAlgorithm):
     const metaText = `[general]
 name=REPDiM Workflow
 qgisMinimumVersion=3.22
-description=Regional Economic Planning and Distribution Model processing algorithms for QGIS.
+description=Regional Economic Productivity Distribution Model processing algorithms for QGIS.
 version=1.0.0
 author=REPDiM Developer
 email=support@example.org
@@ -753,15 +1476,19 @@ experimental=False
 deprecated=False
 `;
 
-    const guideText = `# Panduan Penggunaan REPDiM QGIS Plugin
+    const guideText = `# REPDiM QGIS Plugin User Guide / Panduan Penggunaan
 
-1. Salin \`repdim_workflow_algorithms.py\` ke folder \`%APPDATA%\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\repdim_tool\\\`.
-2. Muat ulang atau buka kembali QGIS, lalu buka **Processing Toolbox** > **REPDiM Workflow**.
-3. Jalankan **Step 1** untuk menyiapkan grid beririsan batas wilayah dan nilai LULC.
-4. Jalankan **Step 2** dengan memilih field wilayah dan mengisi pemetaan PDRB per wilayah.
+Note / Catatan: The 17-class LULC taxonomy and sector codes in this documentation are illustrative examples only and can be customized to fit your dataset.
+
+1. Step 0 (Reprojection): Harmonize CRS across all layers (e.g., EPSG:32749).
+2. Step 1 (Prepare Grid): Generate boundary-clipped grids and extract spatial variables.
+3. Step 2 (Initial GRDP Allocation): Map per-region GRDP values (Region=Value) and customize sector codes.
+4. Step 3 (GWR Modeling): Run GWR calibration for primary and secondary/tertiary sectors.
+5. Step 4 (Post-Processing): Clamp negative predictions and join outputs to target grid polygons.
 `;
 
     document.getElementById("code-preview").textContent = pyCode;
+    renderLulcTable("id");
 
     function downloadFile(filename, content) {
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -776,7 +1503,13 @@ deprecated=False
     }
 
     function copyCode() {
-      navigator.clipboard.writeText(pyCode).then(() => alert("Kode Python berhasil disalin."));
+      const btn = document.getElementById("copy-btn");
+      navigator.clipboard.writeText(pyCode).then(() => {
+        btn.textContent = translations[currentLang].btn_copied;
+        setTimeout(() => {
+          btn.textContent = translations[currentLang].btn_copy;
+        }, 2000);
+      });
     }
   </script>
 </body>
